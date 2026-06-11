@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CYBER-OVERRIDE // PROJECT_X</title>
+  
+  <!-- Google Fonts for Cyberpunk Aesthetic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <!-- Local Styles -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Retro CRT Monitor Filters -->
+  <div class="crt-overlay"></div>
+  <div class="crt-vignette"></div>
+  <div class="crt-scanlines" id="screen-scanlines"></div>
+  <div class="screen-transition-glitch" id="screen-glitch-layer"></div>
+
+  <!-- Main Terminal HUD Container -->
+  <div id="terminal-container">
+    
+    <!-- Top Decorative Header Bar -->
+    <header class="terminal-header">
+      <div class="header-title" id="terminal-title-text">SYSTEM SECURE // ACCESS RESTRICTED</div>
+      <div class="header-status" id="terminal-status-text">SEC_LEVEL: ALPHA-9</div>
+    </header>
+
+    <!-- Main Screens Viewport -->
+    <main class="terminal-content">
+
+      <!-- ==========================================
+           SCREEN 1: BOOT SCAN & USER VERIFICATION
+           ========================================== -->
+      <section class="screen boot-screen active" id="screen-boot">
+        <div class="left-panel">
+          <div class="system-intro">
+            <h1 class="system-title">PROJECT <span>X</span></h1>
+            <p class="system-subtitle">
+              WARNING: Secure storage container ahead. Authenticate access parameters to initiate media stream decryption.
+            </p>
+          </div>
+          
+          <div class="options-container">
+            <button class="opt-btn active" id="btn-opt-biometric" data-view="scan">
+              <span>Biometric Scan Bypass</span>
+              <span class="btn-shortcut">CTRL+1</span>
+            </button>
+            <button class="opt-btn" id="btn-opt-passcode" data-view="passcode">
+              <span>Manual Entry Keypad</span>
+              <span class="btn-shortcut">CTRL+2</span>
+            </button>
+            <button class="opt-btn" id="btn-opt-logs" data-view="logs">
+              <span>Diagnostics console</span>
+              <span class="btn-shortcut">CTRL+3</span>
+            </button>
+          </div>
+
+          <!-- Bottom authentication trigger button -->
+          <button class="access-action-btn" id="btn-main-authenticate" disabled>
+            Awaiting Biometric Data
+          </button>
+        </div>
+
+        <div class="right-panel">
+          
+          <!-- Sub-view: Fingerprint scanner -->
+          <div class="panel-view scan-view active" id="view-scan">
+            <div class="scanner-box" id="fingerprint-scanner">
+              <!-- Inline fingerprint SVG -->
+              <svg class="scanner-svg" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2h2v1.93zm4.9-3.24c-.23-.51-.66-.88-1.2-1L15 15v-1c0-1.1-.9-2-2-2h-2V9h4c1.1 0 2-.9 2-2V5.41c1.2.94 2 2.41 2 4.09 0 2.87-1.61 5.36-4.1 6.69z"/>
+              </svg>
+              <div class="scanner-laser"></div>
+            </div>
+            <div class="scan-status" id="scan-status-text">Hold thumb on sensor</div>
+          </div>
+
+          <!-- Sub-view: Passcode Keypad -->
+          <div class="panel-view passcode-view" id="view-passcode">
+            <div class="passcode-display" id="passcode-input-display">----</div>
+            <div class="keypad-grid">
+              <button class="key-btn" data-key="1">1</button>
+              <button class="key-btn" data-key="2">2</button>
+              <button class="key-btn" data-key="3">3</button>
+              <button class="key-btn" data-key="4">4</button>
+              <button class="key-btn" data-key="5">5</button>
+              <button class="key-btn" data-key="6">6</button>
+              <button class="key-btn" data-key="7">7</button>
+              <button class="key-btn" data-key="8">8</button>
+              <button class="key-btn" data-key="9">9</button>
+              <button class="key-btn" id="key-clear" style="color:var(--color-magenta)">C</button>
+              <button class="key-btn" data-key="0">0</button>
+              <button class="key-btn" id="key-enter" style="color:var(--color-green)">E</button>
+            </div>
+          </div>
+
+          <!-- Sub-view: System logs -->
+          <div class="panel-view logs-view" id="view-logs">
+            <div class="hud-label">// DECRYPTION DIAGNOSTICS LOGS</div>
+            <div class="console-readout" id="terminal-console-logs">
+              [SYSTEM BOOT] Initializing Project_X decryptor...<br>
+              [WARNING] Firewalls detected at standard sub-ports.<br>
+              [INFO] Override security passcode found in system archives: 4209.<br>
+              [AWAITING] Selecting bypass option parameters...
+            </div>
+          </div>
+          
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SCREEN 2: MULTI-STAGE FIREWALL BYPASS
+           ========================================== -->
+      <section class="screen game-screen" id="screen-game">
+        <div class="game-hud">
+          <div class="hud-group">
+            <span class="hud-label">Security Firewall Bypass</span>
+            <span class="hud-value cyber-status" id="game-alert-status">PHASE 1: MEMORY SYNC</span>
+          </div>
+          <div class="hud-group" style="align-items: flex-end;">
+            <span class="hud-label">Phase Progress</span>
+            <span class="hud-value cyber-score" id="game-phase-score">0 / 10</span>
+          </div>
+        </div>
+
+        <!-- Multi-Game Phase Viewports -->
+        <div class="game-viewport">
+          
+          <!-- Phase 1: Humanity Verification (CAPTCHA) -->
+          <div class="game-phase active" id="game-phase-1">
+            <div class="phase-instruction">HUMANITY CHECK: SOLVE THE ANTI-BOT CHALLENGE</div>
+            <div class="captcha-container">
+              <div class="captcha-header">
+                <span class="hud-label">IDENTIFY ALL CELLS WITH TARGET VALUE:</span>
+                <span class="captcha-target" id="captcha-target-val">⎔</span>
+              </div>
+              <div class="captcha-grid" id="captcha-grid">
+                <!-- Dynamically populated 3x3 grid in app.js -->
+              </div>
+              <div class="captcha-controls">
+                <div class="captcha-attempts" id="captcha-attempts-text">ATTEMPTS REMAINING: 3</div>
+                <button class="captcha-verify-btn" id="btn-captcha-verify">VERIFY SIGNATURE</button>
+              </div>
+            </div>
+            <div class="phase-status-text" id="captcha-status-msg">SELECT THE NODES AND INITIATE DECRYPTION...</div>
+          </div>
+
+          <!-- Phase 2: Cyberpunk Breach Protocol -->
+          <div class="game-phase" id="game-phase-2">
+            <div class="phase-instruction">BREACH PROTOCOL: UPLOAD THE TARGET SEQUENCE</div>
+            
+            <div class="breach-hud">
+              <div class="target-sequence-container">
+                <span class="hud-label">Upload Sequence</span>
+                <div class="target-sequence" id="breach-target-seq">
+                  <!-- Dynamically populated -->
+                </div>
+              </div>
+            </div>
+
+            <div class="matrix-grid-container">
+              <div class="matrix-grid" id="breach-matrix-grid">
+                <!-- Dynamically populated in app.js (4x4 grid) -->
+              </div>
+            </div>
+
+            <div class="phase-status-text" id="tuner-status-msg">INITIALIZING CIPHER GRID...</div>
+          </div>
+
+          <!-- Phase 3: Packet Blaster (Arcade Clicker) -->
+          <div class="game-phase" id="game-phase-3">
+            <div class="phase-instruction">BLAST THE FIREWALL CORE DATA PACKETS (DESTROY 5)</div>
+            <div class="blaster-zone" id="blaster-container-zone">
+              <!-- Floating packets will be spawned and bounce here -->
+            </div>
+            <div class="phase-status-text" id="blaster-status-msg">Packets Neutralized: 0 / 5</div>
+          </div>
+
+          <!-- Phase 4: Neural Link (Grid Memory Match) -->
+          <div class="game-phase" id="game-phase-4">
+            <div class="phase-instruction">NEURAL LINK: REPLICATE MATRIX INJECTION PATTERN</div>
+            <div class="neural-grid-container">
+              <div class="neural-grid" id="neural-matrix-grid">
+                <!-- Dynamically populated 4x4 matrix grid in app.js -->
+              </div>
+            </div>
+            <div class="phase-status-text" id="neural-status-msg">MEMORIZE SYNAPSE INJECTIONS...</div>
+          </div>
+
+          <!-- Phase 5: Frequency Sync (Oscilloscope Wave Tuner) -->
+          <div class="game-phase" id="game-phase-5">
+            <div class="phase-instruction">FREQUENCY SYNC: ALIGN TRANSMISSION RESONANCE</div>
+            <div class="signal-sync-container">
+              <div class="oscilloscope-screen">
+                <canvas id="oscilloscope-canvas" width="520" height="220"></canvas>
+                <div class="oscilloscope-overlay-grid"></div>
+              </div>
+              <div class="sync-sliders">
+                <div class="slider-control">
+                  <span class="hud-label">FREQUENCY TUNER</span>
+                  <input type="range" id="slider-freq" min="1" max="12" step="0.05" value="4">
+                </div>
+                <div class="slider-control">
+                  <span class="hud-label">AMPLITUDE TUNER</span>
+                  <input type="range" id="slider-amp" min="10" max="95" step="0.5" value="30">
+                </div>
+              </div>
+            </div>
+            <div class="phase-status-text" id="sync-status-msg">SYNC STATUS: 0%</div>
+          </div>
+
+          <!-- Phase 6: Data Stream Interceptor -->
+          <div class="game-phase" id="game-phase-6">
+            <div class="phase-instruction">DATA STREAM: INTERCEPT TARGET PACKETS</div>
+            <div class="stream-hud">
+              <div class="stream-target-display">
+                <span class="hud-label">TARGET CODE</span>
+                <span class="stream-target-code" id="stream-target-code">--</span>
+              </div>
+              <div class="stream-lives-display">
+                <span class="hud-label">INTEGRITY</span>
+                <span class="stream-lives" id="stream-lives">♦♦♦</span>
+              </div>
+            </div>
+            <div class="stream-zone" id="stream-zone">
+              <!-- Falling hex code elements spawned by JS -->
+            </div>
+            <div class="phase-status-text" id="stream-status-msg">INTERCEPTED: 0 / 5</div>
+          </div>
+
+          <!-- Phase 7: Circuit Tracer -->
+          <div class="game-phase" id="game-phase-7">
+            <div class="phase-instruction">CIRCUIT TRACE: ROUTE PATH TO EXIT NODE</div>
+            <div class="circuit-grid-container">
+              <div class="circuit-grid" id="circuit-grid">
+                <!-- Dynamically populated 6x6 grid in app.js -->
+              </div>
+            </div>
+            <div class="phase-status-text" id="circuit-status-msg">SELECT STARTING NODE...</div>
+          </div>
+
+          <!-- Phase 8: Vector Key Sync QTE -->
+          <div class="game-phase" id="game-phase-8">
+            <div class="phase-instruction">VECTOR SYNC: PRESS THE CORRECT KEY BEFORE TIMEOUT</div>
+            <div class="qte-game-container">
+              <div class="qte-display">
+                <canvas id="qte-canvas-8" width="280" height="280"></canvas>
+              </div>
+              <div class="qte-hint">Press the key shown on screen!</div>
+            </div>
+            <div class="phase-status-text" id="qte-status-msg-8">VECTOR LOCKS BYPASSED: 0 / 3</div>
+          </div>
+
+          <!-- Phase 9: Cyber Wire Connect -->
+          <div class="game-phase" id="game-phase-9">
+            <div class="phase-instruction">WIRE HARNESS: CONNECT MATCHING COLOR TERMINALS</div>
+            <div class="wires-game-container" id="wires-game-container-9">
+              <div class="wires-column left-wires" id="wires-left-cols-9">
+                <!-- Dynamically populated left terminals -->
+              </div>
+              <div class="wires-canvas-wrapper">
+                <canvas id="wires-canvas-9" width="320" height="280"></canvas>
+              </div>
+              <div class="wires-column right-wires" id="wires-right-cols-9">
+                <!-- Dynamically populated right terminals -->
+              </div>
+            </div>
+            <div class="phase-status-text" id="wires-status-msg-9">CONNECT THE NEON TERMINALS...</div>
+          </div>
+
+          <!-- Phase 10: Multi-Layer Quantum Lock -->
+          <div class="game-phase" id="game-phase-10">
+            <div class="phase-instruction">QUANTUM OVERRIDE: SECURE FINAL CORE LAYERS</div>
+            <div class="rotor-game-container">
+              <div class="rotor-display">
+                <canvas id="rotor-canvas-10" width="280" height="280"></canvas>
+              </div>
+              <div class="rotor-controls">
+                <button class="rotor-trigger-btn" id="btn-rotor-trigger-10">TRIGGER IMPULSE</button>
+              </div>
+            </div>
+            <div class="phase-status-text" id="rotor-status-msg-10">CORE SECURED LAYERS: 0 / 3</div>
+          </div>
+
+        </div>
+
+        <div class="game-controls">
+          <div class="override-progress-container">
+            <div class="override-progress-bar" id="game-override-progress"></div>
+          </div>
+          <button class="override-abort-btn" id="btn-game-abort">Abort Hack</button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SCREEN 4: DECRYPTED LOGISTICS BRIEFING
+           ========================================== -->
+      <section class="screen briefing-screen" id="screen-briefing">
+        <div class="briefing-container">
+          <header class="briefing-header">
+            <div class="header-title">// SYSTEM DATA RECOVERY: UNLOCKED</div>
+          </header>
+          <div class="briefing-content-wrapper">
+            <div class="briefing-card">
+              <div class="briefing-text">
+                <span class="briefing-meta">Subject: Logistics Briefing: Hampi Expedition Planning</span><br><br>
+                Dear Team,<br><br>
+                I’ve spent the morning reviewing the logistics for our upcoming trip. To ensure we stay within the projected budget, we need to be extremely precise with our calculations before we finalize the bookings for the group.<br><br>
+                Please note the following technical requirements for the fleet coordination:<br><br>
+                <strong>Fuel Strategy:</strong> We should plan for roughly <span class="code-highlight">4</span> stops at verified stations to maintain a consistent pace across the terrain.<br><br>
+                <strong>Buffer Margin:</strong> I have added <span class="code-highlight">2</span> hours to the total estimated travel time to account for unexpected road maintenance or heavy traffic near the city exits.<br><br>
+                <strong>Primary Sync:</strong> The main navigation protocol must be reset to <span class="code-highlight">0</span> before we depart to ensure the GPS telemetry remains accurate for the entire duration of the ride.<br><br>
+                <strong>Support Units:</strong> We will have <span class="code-highlight">9</span> designated checkpoints along the route where the support vehicle will meet us with water and basic supplies.<br><br>
+                Please confirm that these variables have been integrated into the shared itinerary. Once the bois have signed off on these numbers, we can proceed with the final phase of the plan.<br><br>
+                Ride safe,<br><br>
+                Lead Coordinator
+              </div>
+            </div>
+          </div>
+          <div class="briefing-controls">
+            <button class="briefing-exit-btn" id="btn-briefing-exit">Return to Terminal Keypad</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SCREEN 3: DECRYPTED INTERACTIVE MEDIA PLAYER
+           ========================================== -->
+      <section class="screen player-screen" id="screen-player">
+        <div class="player-wrapper" id="player-wrapper">
+          
+          <!-- Local Video Stream -->
+          <video id="local-video" preload="auto">
+            <source src=".sys_data/sys_core.bin" type="video/mp4">
+            Security decryptor failed to stream media format.
+          </video>
+
+          <!-- Interactive Video Overlay HUD Controls -->
+          <div class="video-hud-overlay" id="video-hud-overlay">
+            
+            <!-- Top stats/meta -->
+            <div class="video-hud-top">
+              <div class="video-hud-badge">DECRYPTED STREAM STATUS: ONLINE</div>
+              <button class="media-glitch-toggle" id="btn-scanline-toggle">Glitch FX: OFF</button>
+            </div>
+
+            <!-- Bottom Custom Control Dock -->
+            <div class="video-hud-controls">
+              
+              <!-- Timeline and Seek Scrub -->
+              <div class="scrub-timeline-container">
+                <span class="time-stamp" id="video-time-current">00:00</span>
+                <div class="scrub-bar-bg" id="video-scrub-bar">
+                  <div class="scrub-bar-progress" id="video-scrub-progress"></div>
+                </div>
+                <span class="time-stamp" id="video-time-total">00:00</span>
+              </div>
+
+              <!-- Button Actions -->
+              <div class="control-row">
+                <div class="control-btn-group">
+                  <!-- Play / Pause -->
+                  <button class="control-btn" id="btn-video-play" title="Play/Pause">
+                    <svg viewBox="0 0 24 24" id="svg-play">
+                      <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg viewBox="0 0 24 24" id="svg-pause" style="display:none;">
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                    </svg>
+                  </button>
+
+                  <!-- Stop & Return -->
+                  <button class="control-btn" id="btn-video-stop" title="Stop & System Reset">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M6 6h12v12H6z"/>
+                    </svg>
+                  </button>
+
+                  <!-- Fast Backward 10s -->
+                  <button class="control-btn" id="btn-video-rewind" title="Rewind 10s">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M11 18V6l-8.5 6 8.5 6zm.5-6l8.5 6V6l-8.5 6z"/>
+                    </svg>
+                  </button>
+
+                  <!-- Fast Forward 10s -->
+                  <button class="control-btn" id="btn-video-forward" title="Skip Forward 10s">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/>
+                    </svg>
+                  </button>
+
+                  <!-- Loop Video Toggle -->
+                  <button class="control-btn" id="btn-video-loop" title="Toggle Loop">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>
+                    </svg>
+                  </button>
+                  <span class="loop-badge" id="lbl-video-loop">Loop: OFF</span>
+                </div>
+
+                <!-- Volume and Fullscreen -->
+                <div class="control-btn-group">
+                  <div class="volume-group">
+                    <button class="control-btn" id="btn-video-mute" title="Mute/Unmute">
+                      <svg viewBox="0 0 24 24" id="svg-vol-on">
+                        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                      </svg>
+                      <svg viewBox="0 0 24 24" id="svg-vol-off" style="display:none;">
+                        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+                      </svg>
+                    </button>
+                    <input type="range" class="volume-slider" id="video-volume-slider" min="0" max="1" step="0.05" value="1">
+                  </div>
+
+                  <button class="control-btn" id="btn-video-fullscreen" title="Toggle Fullscreen">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Main JavaScript Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
