@@ -15,14 +15,32 @@
 </head>
 <body>
 
+  <!-- ==========================================
+       INTRO CUTSCENE OVERLAY
+       ========================================== -->
+  <div id="cutscene-overlay">
+    <!-- Terminal boot text area -->
+    <div class="cutscene-terminal" id="cutscene-terminal">
+      <div class="cutscene-lines" id="cutscene-lines"></div>
+      <span class="cutscene-cursor" id="cutscene-cursor">█</span>
+    </div>
+
+    <!-- Title slam screen (hidden until end) -->
+    <div class="cutscene-title-screen" id="cutscene-title-screen">
+      <div class="cutscene-title-text" id="cutscene-title-text">P R O J E C T &nbsp; X</div>
+      <div class="cutscene-prompt" id="cutscene-prompt">PRESS ANY KEY TO START</div>
+    </div>
+  </div>
+
   <!-- Retro CRT Monitor Filters -->
   <div class="crt-overlay"></div>
   <div class="crt-vignette"></div>
   <div class="crt-scanlines" id="screen-scanlines"></div>
   <div class="screen-transition-glitch" id="screen-glitch-layer"></div>
 
-  <!-- Main Terminal HUD Container -->
-  <div id="terminal-container">
+  <!-- Main Terminal HUD Container (hidden until cutscene ends) -->
+  <div id="terminal-container" style="display: none;">
+
     
     <!-- Top Decorative Header Bar -->
     <header class="terminal-header">
@@ -93,9 +111,9 @@
               <button class="key-btn" data-key="7">7</button>
               <button class="key-btn" data-key="8">8</button>
               <button class="key-btn" data-key="9">9</button>
-              <button class="key-btn" id="key-clear" style="color:var(--color-magenta)">C</button>
+              <button class="key-btn" id="key-clear">CLEAR</button>
               <button class="key-btn" data-key="0">0</button>
-              <button class="key-btn" id="key-enter" style="color:var(--color-green)">E</button>
+              <button class="key-btn" id="key-enter">ENTER</button>
             </div>
           </div>
 
@@ -308,17 +326,18 @@
           <div class="briefing-content-wrapper">
             <div class="briefing-card">
               <div class="briefing-text">
-                <span class="briefing-meta">Subject: Logistics Briefing: Hampi Expedition Planning</span><br><br>
-                Dear Team,<br><br>
-                I’ve spent the morning reviewing the logistics for our upcoming trip. To ensure we stay within the projected budget, we need to be extremely precise with our calculations before we finalize the bookings for the group.<br><br>
-                Please note the following technical requirements for the fleet coordination:<br><br>
-                <strong>Fuel Strategy:</strong> We should plan for roughly <span class="code-highlight">4</span> stops at verified stations to maintain a consistent pace across the terrain.<br><br>
-                <strong>Buffer Margin:</strong> I have added <span class="code-highlight">2</span> hours to the total estimated travel time to account for unexpected road maintenance or heavy traffic near the city exits.<br><br>
-                <strong>Primary Sync:</strong> The main navigation protocol must be reset to <span class="code-highlight">0</span> before we depart to ensure the GPS telemetry remains accurate for the entire duration of the ride.<br><br>
-                <strong>Support Units:</strong> We will have <span class="code-highlight">9</span> designated checkpoints along the route where the support vehicle will meet us with water and basic supplies.<br><br>
-                Please confirm that these variables have been integrated into the shared itinerary. Once the bois have signed off on these numbers, we can proceed with the final phase of the plan.<br><br>
-                Ride safe,<br><br>
-                Lead Coordinator
+                <span class="briefing-meta" style="color: var(--color-magenta); text-shadow: var(--glow-magenta); border-bottom: 1px dashed rgba(255, 0, 127, 0.4);">TOP SECRET // EYES ONLY</span>
+                <span class="briefing-meta" style="color: var(--color-magenta); text-shadow: var(--glow-magenta); margin-top: 5px;">CLEARANCE LEVEL: OMEGA</span><br>
+                <strong>TO:</strong> Agent Shreeyanth<br>
+                <strong>FROM:</strong> Command Control<br>
+                <strong>SUBJECT:</strong> Directive Omega - The Genesis Sequence<br><br>
+                If you are reading this, the final phase has been initiated.<br><br>
+                The cycles have converged, and the legacy systems are ready for the ultimate override. Do not trust any unverified communications from this point forward.<br><br>
+                The final activation cipher is: <span class="code-highlight">4209</span><br><br>
+                Do not document this code. Memorize it. This is the terminal sequence—the exact point where the current timeline ends and the new one begins. Entering <span class="code-highlight">4209</span> will trigger the complete dissolution of the existing network and simultaneously ignite the genesis protocol. It is, irrevocably, the end and the beginning of everything.<br><br>
+                Secure the perimeter, alert the rest of the bois, and await the signal.<br><br>
+                End of message.<br><br>
+                <em style="color: rgba(255, 255, 255, 0.45);">This document will self-delete upon closure.</em>
               </div>
             </div>
           </div>

@@ -2828,3 +2828,229 @@ window.addEventListener('mousemove', (e) => {
     AppState.wiresMousePos.y = e.clientY - rect.top;
   }
 });
+
+// ==========================================================================
+// INTRO CUTSCENE ENGINE
+// ==========================================================================
+(function() {
+  const overlay = document.getElementById('cutscene-overlay');
+  const linesContainer = document.getElementById('cutscene-lines');
+  const cursor = document.getElementById('cutscene-cursor');
+  const terminal = document.getElementById('cutscene-terminal');
+  const titleScreen = document.getElementById('cutscene-title-screen');
+  const prompt = document.getElementById('cutscene-prompt');
+
+  // If there's no cutscene overlay, bail
+  if (!overlay) return;
+
+  // The script: each entry is { text, cls, speed, pause, isProgress, isBlank }
+  // cls = CSS class for the line, speed = ms per char, pause = ms delay after line
+  const script = [
+    // BOOT SEQUENCE
+    { text: 'LOADING SECURE OS v.9.4...', cls: 'cs-system', speed: 25, pause: 400 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 200, isBlank: true },
+    { text: 'BYPASSING FIREWALLS ', cls: 'cs-system', speed: 20, pause: 100, isProgress: true },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 300, isBlank: true },
+    { text: 'CONNECTION ESTABLISHED.', cls: 'cs-success', speed: 30, pause: 500 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 200, isBlank: true },
+    { text: 'LOCATION: CLASSIFIED UNDERGROUND FACILITY', cls: 'cs-header', speed: 25, pause: 400 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 200, isBlank: true },
+    { text: 'OPERATION: PROJECT X', cls: 'cs-header', speed: 30, pause: 800 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 300, isBlank: true },
+
+    // DIRECTIVES
+    { text: 'DECRYPTING SYSTEM DIRECTIVES...', cls: 'cs-system', speed: 22, pause: 600 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 300, isBlank: true },
+    { text: '> ALERT: PRIMARY VAULT DETECTED. REMOTE SLICE FAILED. MANUAL KEYPAD IS OFF-GRID.', cls: 'cs-warning', speed: 18, pause: 700 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 300, isBlank: true },
+    { text: '> DIRECTIVE 01: INITIATE LOCAL HACK ON FACILITY INTRANET.', cls: 'cs-objective', speed: 20, pause: 500 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 200, isBlank: true },
+    { text: '> DIRECTIVE 02: INTERCEPT SECURE OUTGOING LETTER FROM \u2588\u2588\u2588\u2588\u2588\u2588\u2588 DIRECTOR TO \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588.', cls: 'cs-objective', speed: 20, pause: 500 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 200, isBlank: true },
+    { text: '> DIRECTIVE 03: EXTRACT STENOGRAPHIC PASSCODE HIDDEN WITHIN THE LETTER\'S DATA.', cls: 'cs-objective', speed: 20, pause: 500 },
+    { text: '', cls: 'cs-blank', speed: 0, pause: 200, isBlank: true },
+    { text: '> DIRECTIVE 04: INPUT PASSCODE INTO MANUAL VAULT KEYPAD TO RETRIEVE PROJECT X.', cls: 'cs-objective', speed: 20, pause: 800 },
+  ];
+
+  let currentLine = 0;
+  let skipMode = false;
+
+  // Typing effect for a single line
+  function typeLine(entry, callback) {
+    const lineEl = document.createElement('span');
+    lineEl.className = 'cs-line ' + entry.cls;
+    linesContainer.appendChild(lineEl);
+
+    if (entry.isBlank) {
+      lineEl.innerHTML = '&nbsp;';
+      terminal.scrollTop = terminal.scrollHeight;
+      setTimeout(callback, skipMode ? 30 : entry.pause);
+      return;
+    }
+
+    // For progress bar lines
+    if (entry.isProgress) {
+      lineEl.textContent = entry.text;
+      const barContainer = document.createElement('span');
+      barContainer.className = 'cs-progress-bar-container';
+      const barFill = document.createElement('span');
+      barFill.className = 'cs-progress-bar-fill';
+      barContainer.appendChild(barFill);
+      lineEl.appendChild(barContainer);
+
+      const pctText = document.createElement('span');
+      pctText.textContent = ' 0%';
+      lineEl.appendChild(pctText);
+
+      terminal.scrollTop = terminal.scrollHeight;
+
+      let progress = 0;
+      const step = skipMode ? 20 : 3;
+      const interval = skipMode ? 5 : 25;
+      const progressTimer = setInterval(() => {
+        progress += step;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(progressTimer);
+          barFill.style.width = '100%';
+          pctText.textContent = ' 100%';
+          terminal.scrollTop = terminal.scrollHeight;
+          setTimeout(callback, skipMode ? 30 : entry.pause);
+          return;
+        }
+        barFill.style.width = progress + '%';
+        pctText.textContent = ' ' + progress + '%';
+      }, interval);
+      return;
+    }
+
+    // Handle letter lines with highlighted numbers
+    if (entry.highlightNum) {
+      const fullText = entry.text;
+      let charIndex = 0;
+      const typeInterval = setInterval(() => {
+        if (charIndex >= fullText.length) {
+          clearInterval(typeInterval);
+          // Append highlighted number
+          const highlightSpan = document.createElement('span');
+          highlightSpan.className = 'cs-letter-highlight';
+          highlightSpan.textContent = '  ◄ ' + entry.highlightNum;
+          lineEl.appendChild(highlightSpan);
+          terminal.scrollTop = terminal.scrollHeight;
+          setTimeout(callback, skipMode ? 30 : entry.pause);
+          return;
+        }
+        lineEl.textContent += fullText[charIndex];
+        charIndex++;
+        terminal.scrollTop = terminal.scrollHeight;
+      }, skipMode ? 2 : entry.speed);
+      return;
+    }
+
+    // Standard character-by-character typing
+    const text = entry.text;
+    let charIndex = 0;
+    const typeInterval = setInterval(() => {
+      if (charIndex >= text.length) {
+        clearInterval(typeInterval);
+        terminal.scrollTop = terminal.scrollHeight;
+        setTimeout(callback, skipMode ? 30 : entry.pause);
+        return;
+      }
+      lineEl.textContent += text[charIndex];
+      charIndex++;
+      terminal.scrollTop = terminal.scrollHeight;
+    }, skipMode ? 1 : entry.speed);
+  }
+
+  // Play the script line by line
+  function playNext() {
+    if (currentLine >= script.length) {
+      // Script finished — show title slam
+      showTitleSlam();
+      return;
+    }
+    typeLine(script[currentLine], () => {
+      currentLine++;
+      playNext();
+    });
+  }
+
+  function showTitleSlam() {
+    // Hide terminal, show title screen
+    terminal.style.display = 'none';
+    cursor.style.display = 'none';
+    titleScreen.classList.add('active');
+    prompt.classList.add('blink');
+
+    // Play bass drop sound
+    try {
+      synth.init();
+      // Deep bass hit
+      const osc = synth.ctx.createOscillator();
+      const gain = synth.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(50, synth.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(25, synth.ctx.currentTime + 0.8);
+      gain.gain.setValueAtTime(0.3, synth.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, synth.ctx.currentTime + 1.2);
+      osc.connect(gain);
+      gain.connect(synth.ctx.destination);
+      osc.start();
+      osc.stop(synth.ctx.currentTime + 1.2);
+
+      // Impact noise burst
+      synth.playGlitch(0.2);
+    } catch(e) {}
+
+    // Listen for any key press to start the game
+    waitForStart = true;
+  }
+
+  let waitForStart = false;
+
+  function dismissCutscene() {
+    if (!waitForStart) return;
+    waitForStart = false;
+
+    synth.playTick();
+
+    // Fade out overlay
+    overlay.classList.add('fade-out');
+
+    // Show main terminal
+    const termContainer = document.getElementById('terminal-container');
+    termContainer.style.display = '';
+
+    // Remove overlay from DOM after fade
+    setTimeout(() => {
+      overlay.remove();
+    }, 900);
+  }
+
+  // Any key or click dismisses on title screen
+  window.addEventListener('keydown', function cutsceneKeyHandler(e) {
+    if (waitForStart) {
+      e.preventDefault();
+      dismissCutscene();
+      window.removeEventListener('keydown', cutsceneKeyHandler);
+    } else if (!waitForStart && overlay.parentElement) {
+      // Skip mode: speed up remaining text
+      skipMode = true;
+    }
+  });
+
+  window.addEventListener('click', function cutsceneClickHandler() {
+    if (waitForStart) {
+      dismissCutscene();
+      window.removeEventListener('click', cutsceneClickHandler);
+    } else if (!waitForStart && overlay.parentElement) {
+      skipMode = true;
+    }
+  });
+
+  // Kick off the cutscene
+  setTimeout(() => {
+    playNext();
+  }, 600);
+})();
